@@ -207,11 +207,11 @@ figure img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-posit
 </style>
 <section id="fim"><div class="in">
   <div id="carta">
-    <h2>Queridos dois,</h2>
+    <h2>Queridos Emy e Igor,</h2>
     <p>Que o Natal de vocês tenha mesa cheia, risada alta e pelo menos uma foto em que os dois saiam de olho aberto.</p>
     <p>Que a farofa seja generosa, que o tio não puxe assunto polêmico e que a sobra da ceia renda até o dia 27.</p>
     <p>E que no ano que vem vocês continuem se olhando igualzinho àquela foto do brinde. É bonito de ver de perto.</p>
-    <p><b>Feliz Natal! Com carinho, do amigo que fez um site em vez de comprar um cartão.</b></p>
+    <p><b>Feliz Natal! Com carinho, do Matheus, o amigo que fez um site em vez de comprar um cartão.</b></p>
   </div>
   <button id="festa">Soltar confete</button>
   <svg id="treno" viewBox="0 0 420 210" aria-hidden="true"><defs><clipPath id="r1"><circle cx="165" cy="72" r="40"/></clipPath><clipPath id="r2"><circle cx="250" cy="66" r="42"/></clipPath></defs>
@@ -233,6 +233,7 @@ figure img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-posit
 <nav id="barra" aria-label="Páginas"><div id="prog" role="img"></div>
   <div><button id="volta" class="sec">Voltar</button><button id="som" aria-pressed="false">Tocar música</button><button id="vai">Próxima</button></div></nav>
 
+<audio id="mus" src="musica.mp3" loop preload="auto"></audio>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <script>
@@ -253,14 +254,17 @@ const neva=t=>{fc.clearRect(0,0,FW,FH);fc.fillStyle='#fff';
   requestAnimationFrame(neva)};
 if(!calm)requestAnimationFrame(neva);
 
-/* som: Jingle Bells (1857) */
-let ac,toca=false,tm;
+/* som: Jingle Bells (1857), em musica.mp3 */
+let ac,toca=false;
 const nota=(f,q,d,tipo='triangle',v=.13)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(v,q);g.gain.exponentialRampToValueAtTime(.001,q+d);o.connect(g).connect(ac.destination);o.start(q);o.stop(q+d)};
 const abreSom=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}return ac};
 const plim=(f=880)=>{if(!toca||!ac)return;nota(f,ac.currentTime,.25,'sine',.12)};
-const H={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99},MUS='E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E1 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E1 G1 G1 F1 D1 C4'.split(' ');
-const volta=()=>{if(!toca)return;let q=ac.currentTime+.1,b=.27,n=0;const ini=q;for(const m of MUS){const d=+m.slice(1)*b;nota(H[m[0]],q,d*1.5+.1);q+=d;n+=+m.slice(1)}for(let i=0;i<n;i+=2)nota(i%4?196:130.8,ini+i*b,.3,'sine',.12);tm=setTimeout(volta,(q-ini)*1000+300)};
-const som=on=>{if(on===toca)return;if(on&&!abreSom())return;toca=on;$('som').textContent=on?'Parar música':'Tocar música';$('som').setAttribute('aria-pressed',on);if(on)volta();else{clearTimeout(tm);ac.close();ac=null}};
+const pinta=()=>{$('som').textContent=toca?'Parar música':'Tocar música';$('som').setAttribute('aria-pressed',toca)};
+const mu=$('mus');let quis=false;
+const som=on=>{quis=true;toca=on;pinta();if(on){abreSom();mu.volume=.8;mu.play().catch(()=>{toca=false;quis=false;pinta()})}else mu.pause()};
+/* o primeiro toque em qualquer botão já liga a música */
+addEventListener('click',e=>{if(!quis&&e.target.closest?.('button')&&!e.target.closest('#som'))som(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mu.pause();else if(toca)mu.play().catch(()=>{toca=false;pinta()})});
 $('som').onclick=()=>som(!toca);
 
 /* contagem */
@@ -276,7 +280,7 @@ $('caixa').onclick=()=>{const c=$('caixa'),ab=c.classList.toggle('aberto'),r=c.g
   $('tit').textContent=ab?'Era amor o tempo todo':'Entrega especial para o casal mais combinandinho do Natal';
   $('sub').textContent=ab?'Agora é só ir passando as páginas.':'Tem uma coisa se mexendo aí dentro. Toquem no presente.';
   c.setAttribute('aria-label',ab?'Fechar o presente':'Abrir o presente');
-  $('vai').classList.toggle('chama',ab);if(ab){som(true);setTimeout(()=>confete(r.left+r.width/2,r.top+r.height*.5,180),250)}};
+  $('vai').classList.toggle('chama',ab);if(ab){if(!quis)som(true);setTimeout(()=>confete(r.left+r.width/2,r.top+r.height*.5,180),250)}};
 
 /* luzinhas */
 const luz=s=>{const w=s.clientWidth,n=Math.max(8,Math.round(w/55)),y=x=>10+34*Math.sin(Math.PI*x/w*3)**2;let p='M0 10',o='';
